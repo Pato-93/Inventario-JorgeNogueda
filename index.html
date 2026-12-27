@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control de Etiquetas y Sellos</title>
+<style>
+:root{--azul:#315fdb;--oscuro:#14273b;--fondo:#f2f5f9;--texto:#192a3c;--gris:#64748b;--borde:#e2e8f0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font:15px/1.45 system-ui,-apple-system,Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.5}
+[hidden]{display:none!important}
+header{background:var(--oscuro);color:white;padding:18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header h2{font-size:19px;margin:0}header small{color:#bdc9da}
+nav{display:flex;overflow:auto;gap:5px;background:#20384d;padding:8px}
+nav button{display:flex;align-items:center;gap:7px;border:0;border-radius:9px;background:transparent;color:#c5d3e0;padding:11px;white-space:nowrap;font-size:13px}
+nav button.active{background:var(--azul);color:white}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex:none}
+main{max-width:1250px;margin:auto;padding:17px}
+h2{letter-spacing:-.5px}h3{font-size:17px;margin:0 0 12px}small{color:var(--gris)}
+.card{background:white;border:1px solid var(--borde);border-radius:14px;padding:16px;margin-bottom:13px;box-shadow:0 3px 12px #14273b08;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{font-size:23px;font-weight:800;margin-top:8px;overflow-wrap:anywhere}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:9px;background:var(--azul);color:white;padding:11px 14px;font-size:13px;font-weight:650}
+.btn.alt{background:#e9efff;color:#3155ad}.btn.exit{background:#ffffff22}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:13px}
+input,select{width:100%;min-width:0;padding:11px;border:1px solid #ced8e4;border-radius:9px;margin:5px 0 12px;background:white;color:var(--texto);font-size:16px}
+label{font-size:13px;font-weight:650}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.table{overflow:auto}table{border-collapse:collapse;width:100%;min-width:620px;font-size:13px}td,th{text-align:left;padding:12px 9px;border-bottom:1px solid #edf0f5;vertical-align:middle}th{color:var(--gris);font-size:11px;text-transform:uppercase}
+.badge{display:inline-block;padding:4px 8px;border-radius:18px;background:#e7f6ee;color:#148367;font-size:11px;font-weight:700}.badge.red{background:#ffe8eb;color:#bc4351}.badge.yellow{background:#fff1d8;color:#a66c15}.badge.blue{background:#e9efff;color:var(--azul)}
+.alert{padding:12px;border-radius:10px;background:#edf3ff;color:#315597;font-size:13px;margin:8px 0}.alert.red{background:#fff0f1;color:#b8434c}.alert.yellow{background:#fff7e6;color:#94661c}
+.inventory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.phead{display:flex;align-items:center;gap:10px}
+.photo{width:65px;height:65px;border-radius:11px;background:#edf2fa;color:#5070a1;object-fit:cover;display:grid;place-items:center;flex:none}.photo .ico{width:30px;height:30px}
+.pstats{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--borde);padding:10px 0;margin:10px 0}.pstats b{display:block;font-size:19px}
+.loc{display:flex;align-items:flex-start;gap:6px;font-size:12px;color:#315597;margin:10px 0}
+.preview{width:100px;height:100px;border-radius:9px;object-fit:cover;margin-bottom:12px}
+.modal{position:fixed;inset:0;background:#14273b88;display:flex;align-items:center;justify-content:center;padding:14px;z-index:30}.dialog{background:white;width:min(100%,500px);max-height:90vh;overflow:auto;border-radius:16px;padding:19px}.dialoghead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}.dialoghead h3{margin:0}.actions{display:flex;justify-content:flex-end;gap:9px;margin-top:12px}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);max-width:90%;z-index:50;background:var(--oscuro);color:white;padding:13px 17px;border-radius:10px;font-size:13px}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(150deg,#14273b 50%,#e8eef7 50%)}.login-card{width:min(100%,410px);background:white;padding:25px;border-radius:18px;box-shadow:0 20px 55px #0002}.login-card .btn{width:100%}.logo{display:grid;place-items:center;background:#e9efff;color:var(--azul);width:50px;height:50px;border-radius:12px}.logo .ico{width:28px;height:28px}.demo{background:#f0f4fa;border-radius:10px;padding:12px;margin-top:16px;font-size:12px}
+.error{color:#bc4351;font-size:13px;margin:8px 0}.permission{display:grid;grid-template-columns:1fr 145px;gap:10px;align-items:center}.permission select{padding:8px;font-size:13px}.permission span{font-size:13px}
+.bar{height:8px;background:#e8edf5;border-radius:9px;overflow:hidden;margin:6px 0 13px}.bar span{display:block;height:100%;background:var(--azul)}.rank{display:flex;justify-content:space-between;gap:8px;font-size:13px}.empty{text-align:center;color:var(--gris);padding:20px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.inventory{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){main{padding:13px 13px 95px}header{padding:15px 12px}header h2{font-size:17px}.card{padding:13px}.inventory{grid-template-columns:1fr}.stat{font-size:20px}nav{position:fixed;bottom:0;left:0;right:0;background:white;z-index:20;border-top:1px solid var(--borde);padding:6px 5px calc(6px + env(safe-area-inset-bottom))}nav button{flex:1;min-width:66px;justify-content:center;flex-direction:column;gap:4px;color:var(--gris);font-size:10px;padding:8px 4px}nav button.active{background:#e9efff;color:var(--azul)}}
+</style>
+</head>
+<body>
+<div id="login" class="login">
+<div class="login-card">
+<div id="logo" class="logo"></div>
+<h2>Etiquetas y Sellos</h2>
+<p><small>Control de inventario</small></p>
+<form id="loginForm">
+<label>Usuario</label>
+<input id="loginUser" required autocomplete="username" autocapitalize="none">
+<label>Contraseña</label>
+<input id="loginPass" required type="password" autocomplete="current-password">
+<div id="loginError" class="error"></div>
+<button id="loginBtn" class="btn" disabled>Preparando sistema...</button>
+</form>
+<div class="demo">Cuenta inicial de demostración<br><b>Usuario: admin</b><br><b>Contraseña: Admin2026!</b></div>
+</div>
+</div>
+<div id="app" hidden>
+<header><div><h2>Control de Etiquetas y Sellos</h2><small id="sesionUsuario"></small></div><button class="btn exit" id="salir">Salir</button></header>
+<nav id="menu"></nav>
+<main><h2 id="tituloPagina"></h2><p id="modo" class="error" hidden></p><div id="contenido"></div></main>
+</div>
+<div id="modal" class="modal" hidden>
+<div class="dialog"><div class="dialoghead"><h3 id="tituloModal"></h3><button class="btn alt" id="cerrar">✕</button></div><div id="contenidoModal"></div></div>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const icons={
+inicio:'<path d="M3 10l9-7 9 7v10h-6v-6H9v6H3z"/>',
+inventario:'<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/>',
+movimientos:'<path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4"/>',
+compras:'<path d="M3 3h2l3 13h11l2-9H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/>',
+proveedores:'<path d="M2 5h13v12H2zM15 9h4l3 4v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',
+analisis:'<path d="M4 3v17h17M8 15v-4m5 4V7m5 8V4"/>',
+bitacora:'<path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h6"/>',
+admin:'<path d="M12 3l8 3v6c0 5-4 8-8 10-4-2-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/>',
+etiqueta:'<path d="M20 13l-7 7-10-10V3h7z"/><circle cx="7.5" cy="7.5" r="1"/>',
+ubicacion:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/>',
+agregar:'<path d="M12 5v14M5 12h14"/>',
+editar:'<path d="m14 5 5 5M4 20l5-1L21 7l-5-5L4 14z"/>',
+password:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+alerta:'<path d="m12 3 10 18H2zM12 9v5m0 3h.01"/>'};
+const icon=n=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+(icons[n]||icons.inventario)+'</svg>';
+$("logo").innerHTML=icon("etiqueta");
+const tabs=[["inicio","Inicio"],["inventario","Inventario"],["movimientos","Movimientos"],["compras","Compras"],["proveedores","Proveedores"],["analisis","Análisis"],["bitacora","Bitácora"],["admin","Administración"]];
+const KEY="etiquetas_sellos_pro_v2";
+let db,session=null,tab="inicio",persist=true,timer;
+const secure=typeof crypto!=="undefined"&&!!crypto.subtle;
+const uid=()=>secure&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
+const esc=v=>String(v??"").split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;").split('"').join("&quot;").split("'").join("&#39;");
+const norm=v=>Array.from(String(v??"").normalize("NFD")).filter(c=>!(c.charCodeAt(0)>=768&&c.charCodeAt(0)<=879)).join("").toLowerCase().trim();
+const fecha=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const hace=n=>{let d=new Date();d.setDate(d.getDate()-n);return fecha(d)};
+const money=n=>Number(n||0).toLocaleString("es-MX",{style:"currency",currency:"MXN"});
+const num=n=>Number(n||0).toLocaleString("es-MX");
+const product=id=>db.productos.find(p=>String(p.id)===String(id));
+const supplier=id=>db.proveedores.find(p=>String(p.id)===String(id));
+const pn=id=>product(id)?.nombre||"Material";
+const sn=id=>supplier(id)?.nombre||"Proveedor";
+const unit=p=>p?.unidad||"Pieza";
+const qty=(p,n)=>num(n)+" "+unit(p);
+const loc=p=>"Almacén "+(p.almacen||"—")+" · Pasillo "+(p.pasillo||"—")+" · Estante "+(p.estante||"—")+" · Nivel "+(p.nivel||"—");
+const photoOK=s=>["jpeg","png","webp","gif"].some(t=>String(s||"").startsWith("data:image/"+t+";base64,"));
+async function hash(pass,salt){
+if(!secure){
+let x=2166136261;
+for(let c of salt+pass){x=Math.imul(x^c.charCodeAt(0),16777619)}
+return String(x>>>0);
+}
+let enc=new TextEncoder();
+let key=await crypto.subtle.importKey("raw",enc.encode(pass),"PBKDF2",false,["deriveBits"]);
+let bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(salt),iterations:120000,hash:"SHA-256"},key,256);
+return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function cuenta(usuario,nombre,pass,rol,permisos){
+let salt=uid();return {id:uid(),usuario,nombre,rol,permisos,activo:true,ver:1,salt,hash:await hash(pass,salt)};
+}
+function seed(){
+let productos=[
+["Etiqueta de identificación 100 x 50 mm","ETQ-001","Etiqueta",24,8,"Rollo",185,"A","01","02","01"],
+["Etiqueta de advertencia","ETQ-002","Etiqueta",6,10,"Rollo",220,"A","01","03","01"],
+["Etiqueta de código de barras","ETQ-003","Etiqueta",18,6,"Rollo",145,"A","01","04","02"],
+["Sello de seguridad numerado","SEL-001","Sello",850,300,"Pieza",2.5,"B","02","01","02"],
+["Sello inviolable para empaque","SEL-002","Sello",140,200,"Pieza",3.8,"B","02","02","01"],
+["Etiqueta de identificación de lote","ETQ-004","Etiqueta",12,5,"Rollo",160,"A","01","05","01"],
+["Sello de garantía adhesivo","SEL-003","Sello",320,100,"Pieza",1.8,"B","02","03","01"]
+].map(([nombre,sku,categoria,stock,min,unidad,costo,almacen,pasillo,estante,nivel],i)=>({id:i+1,nombre,sku,categoria,stock,min,unidad,costo,almacen,pasillo,estante,nivel,foto:""}));
+return {rev:1,productos,proveedores:[{id:1,nombre:"Etiquetas y Empaques del Centro (ejemplo)",contacto:"Laura Martínez",telefono:"",email:""},{id:2,nombre:"Sellos Industriales MX (ejemplo)",contacto:"Carlos Hernández",telefono:"",email:""}],
+movimientos:[[1,5,"Salida a producción","OP-001",4],[4,180,"Salida por venta","VTA-001",3],[5,90,"Salida por venta","VTA-002",2],[2,4,"Salida a producción","OP-002",1]].map(([producto,cantidad,tipo,ref,d])=>({fecha:hace(d),producto,cantidad,tipo,ref,actor:"Demostración"})),
+compras:[{id:uid(),folio:"OC-001",fecha:hace(2),proveedor:2,producto:5,cantidad:300,recibido:0,costo:3.8,actor:"Demostración"}],usuarios:[],bitacora:[]};
+}
+function toast(t){clearTimeout(timer);$("toast").textContent=t;$("toast").hidden=false;timer=setTimeout(()=>$("toast").hidden=true,3200)}
+function save(next){
+if(persist){try{localStorage.setItem(KEY,JSON.stringify(next))}catch(e){toast("No se guardó: almacenamiento lleno o bloqueado.");return false}}
+db=next;return true;
+}
+function sync(){
+if(!persist)return false;
+try{let raw=localStorage.getItem(KEY);if(raw){let d=JSON.parse(raw);if(d.rev!==db.rev){db=d;return true}}}catch(e){}
+return false;
+}
+async function init(){
+try{
+persist=secure;let raw=null;
+if(persist){try{localStorage.setItem(KEY+"_test","1");localStorage.removeItem(KEY+"_test");raw=localStorage.getItem(KEY)}catch(e){persist=false}}
+if(raw){db=JSON.parse(raw)}
+else{db=seed();db.usuarios.push(await cuenta("admin","Administrador","Admin2026!","admin",{}));if(!save(db)){persist=false}}
+if(persist){try{session=JSON.parse(sessionStorage.getItem(KEY+"_sesion"))}catch(e){}}
+$("modo").hidden=persist;$("modo").textContent="Modo temporal de demostración: se perderán los datos al cerrar o recargar.";
+$("loginBtn").disabled=false;$("loginBtn").textContent="Iniciar sesión";
+if(user())show();
+}catch(e){$("loginError").textContent=e.message;$("loginBtn").textContent="No se pudo iniciar"}
+}
+function user(){return session&&db?.usuarios.find(u=>u.id===session.id&&u.activo&&u.ver===session.ver)}
+function perm(t){let u=user();if(!u)return "none";if(u.rol==="admin")return "edit";if(t==="admin")return "none";let p=u.permisos||{};return p[t]||(t==="inventario"?p.productos:null)||"none"}
+const view=t=>perm(t)!=="none";
+const edit=t=>!!user()&&(user().rol==="admin"||(user().rol==="editor"&&perm(t)==="edit"));
+function check(t){if(!edit(t)){toast("No tienes autorización para modificar este módulo.");return false}return true}
+$("loginForm").onsubmit=async e=>{
+e.preventDefault();$("loginError").textContent="";$("loginBtn").disabled=true;
+try{sync();let u=db.usuarios.find(u=>u.activo&&u.usuario===$("loginUser").value.trim().toLowerCase());
+if(!u||await hash($("loginPass").value,u.salt)!==u.hash){$("loginError").textContent="Usuario o contraseña incorrectos.";return}
+session={id:u.id,ver:u.ver};if(persist){try{sessionStorage.setItem(KEY+"_sesion",JSON.stringify(session))}catch(e){}}
+e.target.reset();show();
+}catch(e){$("loginError").textContent=e.message}finally{$("loginBtn").disabled=false}
+};
+function show(){$("login").hidden=true;$("app").hidden=false;tab=tabs.find(t=>view(t[0]))?.[0]||"ninguna";render()}
+function logout(msg=""){session=null;try{sessionStorage.removeItem(KEY+"_sesion")}catch(e){}close();$("app").hidden=true;$("login").hidden=false;$("loginError").textContent=msg}
+$("salir").onclick=()=>logout();
+window.addEventListener("storage",e=>{if(e.key===KEY&&db&&sync()&&!$("app").hidden){close();if(user())render();else logout("Tu acceso cambió.")}});
+function commit(t,action,detail,fn){
+if(sync()){close();if(user()){render();toast("Los datos cambiaron en otra pestaña. Intenta de nuevo.")}else logout("Tu acceso cambió.");return false}
+if(!check(t))return false;
+let next=JSON.parse(JSON.stringify(db)),u=user();
+fn(next);next.bitacora.push({id:uid(),fecha:new Date().toISOString(),usuario:u.usuario,nombre:u.nombre,accion:action,detalle:detail});next.rev=(next.rev||0)+1;
+if(!save(next))return false;close();if(user()){render();toast("Cambio guardado correctamente")}else logout("La cuenta fue actualizada. Inicia sesión nuevamente.");return true;
+}
+const btn=(label,ic,action,style="")=>'<button type="button" class="btn '+style+'" data-action="'+esc(action)+'">'+icon(ic)+esc(label)+'</button>';
+const badge=(label,style="")=>'<span class="badge '+style+'">'+esc(label)+'</span>';
+const card=(title,body)=>'<div class="card"><h3>'+esc(title)+'</h3>'+body+'</div>';
+const row=(...cells)=>"<tr>"+cells.map(c=>"<td>"+c+"</td>").join("")+"</tr>";
+const table=(heads,rows)=>'<div class="table"><table><thead><tr>'+heads.map(h=>"<th>"+esc(h)+"</th>").join("")+'</tr></thead><tbody>'+(rows||'<tr><td colspan="'+heads.length+'" class="empty">Sin registros</td></tr>')+'</tbody></table></div>';
+const empty=t=>'<div class="empty">'+esc(t)+'</div>';
+const toolbar=(t,b)=>'<div class="toolbar">'+(edit(t)?b:'<small>'+icon("password")+' Solo consulta</small>')+'</div>';
+function render(){
+let u=user();if(!u)return;if(!view(tab))tab=tabs.find(t=>view(t[0]))?.[0]||"ninguna";
+$("sesionUsuario").textContent=u.nombre+" · "+(u.rol==="admin"?"Administrador":u.rol==="editor"?"Editor":"Consulta");
+$("menu").innerHTML=tabs.filter(t=>view(t[0])).map(([k,n])=>'<button data-tab="'+k+'" class="'+(k===tab?"active":"")+'">'+icon(k)+esc(n)+'</button>').join("");
+$("tituloPagina").textContent=tabs.find(t=>t[0]===tab)?.[1]||"Sin acceso";
+let f={inicio:home,inventario:inventory,movimientos:moves,compras:orders,proveedores:suppliers,analisis:analysis,bitacora:log,admin:admin}[tab];
+$("contenido").innerHTML=f?f():empty("Solicita acceso al administrador.");
+}
+document.addEventListener("click",e=>{
+let t=e.target.closest("[data-tab]");if(t&&view(t.dataset.tab)){tab=t.dataset.tab;render();window.scrollTo(0,0);return}
+let b=e.target.closest("[data-action]");if(!b)return;
+let [a,id]=b.dataset.action.split("|");
+let f={product:()=>productForm(id),move:()=>moveForm(),order:()=>orderForm(),receive:()=>receiveForm(id),supplier:()=>supplierForm(id),user:()=>userForm(id),password:()=>passwordForm(id)}[a];if(f)f();
+});
+function demand(){return db.productos.map(p=>{
+let m=db.movimientos.filter(x=>String(x.producto)===String(p.id)&&["Salida por venta","Salida a producción"].includes(x.tipo)&&x.fecha>=hace(29)&&x.fecha<=fecha());
+let sold=m.filter(x=>x.tipo==="Salida por venta").reduce((s,x)=>s+Number(x.cantidad),0),used=m.reduce((s,x)=>s+Number(x.cantidad),0),pending=db.compras.filter(o=>String(o.producto)===String(p.id)).reduce((s,o)=>s+Math.max(0,o.cantidad-o.recibido),0);
+return {...p,sold,used,pending,suggest:Math.max(0,p.min+used-p.stock-pending)};
+})}
+function ranking(metric){let g={};demand().filter(p=>p[metric]>0).forEach(p=>(g[unit(p)]??=[]).push(p));return Object.entries(g).map(([u,ps])=>{ps.sort((a,b)=>b[metric]-a[metric]);return "<h4>"+esc(u)+"</h4>"+ps.map(p=>'<div class="rank"><span>'+esc(p.nombre)+'</span><b>'+num(p[metric])+'</b></div><div class="bar"><span style="width:'+100*p[metric]/ps[0][metric]+'%"></span></div>').join("")}).join("")||empty("Sin salidas registradas en los últimos 30 días.")}
+function moveRows(ms){return ms.map(m=>row(esc(m.fecha),esc(pn(m.producto)),badge(m.tipo,m.tipo.startsWith("Salida")?"yellow":"blue"),esc(qty(product(m.producto),m.cantidad)),esc(m.ref||"—"),esc(m.proveedor?sn(m.proveedor):m.destino||"—"),esc(m.actor||"Registro anterior"))).join("")}
+function home(){let low=db.productos.filter(p=>p.stock<=p.min),d=demand();let k=(label,value,ic)=>'<div class="card"><small>'+icon(ic)+' '+esc(label)+'</small><div class="stat">'+esc(value)+'</div></div>';return '<div class="grid">'+k("Valor inventario",money(db.productos.reduce((s,p)=>s+p.stock*p.costo,0)),"inventario")+k("Materiales",db.productos.length,"etiqueta")+k("Materiales vendidos",d.filter(p=>p.sold>0).length,"analisis")+k("Stock bajo",low.length,"alerta")+'</div>'+card("Alertas de inventario",low.map(p=>'<div class="alert red"><b>'+esc(p.nombre)+'</b><br>'+esc(qty(p,p.stock))+' · Mínimo: '+num(p.min)+'<br>'+esc(loc(p))+'</div>').join("")||empty("Existencias normales."))+card("Más vendidos · 30 días",ranking("sold"))+card("Movimientos recientes",table(["Fecha","Material","Tipo","Cantidad","Referencia","Origen / destino","Usuario"],moveRows(db.movimientos.slice(-5).reverse())))}
+function tile(p){let photo=photoOK(p.foto)?'<img class="photo" src="'+esc(p.foto)+'" alt="Foto">':'<div class="photo">'+icon(p.categoria==="Sello"?"admin":"etiqueta")+'</div>';return '<div class="card"><div class="phead">'+photo+'<div><b>'+esc(p.nombre)+'</b><br><small>'+esc(p.sku)+' · '+esc(p.categoria||"Material")+'</small></div></div><p>'+badge(p.stock<=p.min?"Reabastecer":"Disponible",p.stock<=p.min?"red":"")+' '+badge(unit(p),"blue")+'</p><div class="pstats"><div><small>Existencias</small><b>'+num(p.stock)+'</b></div><div><small>Mínimo</small><b>'+num(p.min)+'</b></div></div><div class="loc">'+icon("ubicacion")+'<span>'+esc(loc(p))+'</span></div><div class="toolbar"><small>'+money(p.costo)+' / '+esc(unit(p))+'</small>'+(edit("inventario")?btn("Editar","editar","product|"+p.id,"alt"):"")+'</div></div>'}
+function inventory(){return toolbar("inventario",btn("Agregar material","agregar","product"))+'<input id="search" type="search" placeholder="Buscar material, SKU o ubicación"><small id="counter">'+db.productos.length+' materiales</small><div id="items" class="inventory" style="margin-top:12px">'+db.productos.map(tile).join("")+'</div>'}
+document.addEventListener("input",e=>{if(e.target.id==="search"){let ps=db.productos.filter(p=>norm([p.nombre,p.sku,p.categoria,loc(p)].join(" ")).includes(norm(e.target.value)));$("counter").textContent=ps.length+" materiales";$("items").innerHTML=ps.map(tile).join("")||empty("No se encontraron materiales.")}});
+function moves(){return toolbar("movimientos",btn("Registrar movimiento","agregar","move"))+card("Historial",table(["Fecha","Material","Tipo","Cantidad","Referencia","Origen / destino","Usuario"],moveRows(db.movimientos.slice().reverse())))}
+function orders(){return toolbar("compras",btn("Nueva orden","agregar","order"))+card("Órdenes de compra",table(["Orden","Proveedor","Material","Recibido / pedido","Importe","Estado","Usuario","Acción"],db.compras.slice().reverse().map(o=>row(esc(o.folio),esc(sn(o.proveedor)),esc(pn(o.producto)),esc(o.recibido+"/"+o.cantidad+" "+unit(product(o.producto))),money(o.cantidad*(o.costo??product(o.producto)?.costo??0)),o.recibido>=o.cantidad?badge("Recibida"):badge(o.recibido?"Parcial":"Pendiente","yellow"),esc(o.actor||"Registro anterior"),o.recibido<o.cantidad&&edit("compras")?btn("Recibir","compras","receive|"+o.id,"alt"):"—")).join("")))}
+function suppliers(){return toolbar("proveedores",btn("Nuevo proveedor","agregar","supplier"))+card("Proveedores",table(["Empresa","Contacto","Teléfono","Correo","Órdenes","Acción"],db.proveedores.map(s=>row(esc(s.nombre),esc(s.contacto||"—"),esc(s.telefono||"—"),esc(s.email||"—"),num(db.compras.filter(o=>String(o.proveedor)===String(s.id)).length),edit("proveedores")?btn("Editar","editar","supplier|"+s.id,"alt"):"—")).join("")))}
+function analysis(){return card("Más vendidos · 30 días",ranking("sold"))+card("Mayor demanda · ventas y producción",ranking("used"))+card("Recomendaciones de compra",demand().map(p=>'<div class="alert '+(p.suggest?"yellow":"")+'"><b>'+esc(p.nombre)+'</b><br>Existencias: '+esc(qty(p,p.stock))+' · Salidas: '+esc(qty(p,p.used))+'<br>En pedido: '+esc(qty(p,p.pending))+'<br><b>Compra sugerida: '+esc(qty(p,p.suggest))+'</b><br>Costo estimado: '+money(p.suggest*p.costo)+'</div>').join(""))+'<small>Cálculo: mínimo + salidas de 30 días − existencia − pedidos pendientes, nunca menor que cero.</small>'}
+function log(){return card("Bitácora de cambios",table(["Fecha y hora","Usuario","Acción","Detalle"],db.bitacora.slice().reverse().map(b=>row(esc(new Date(b.fecha).toLocaleString("es-MX")),esc(b.nombre)+"<br><small>@"+esc(b.usuario)+"</small>",esc(b.accion),esc(b.detalle))).join("")))}
+function admin(){return toolbar("admin",btn("Crear usuario","agregar","user"))+card("Administración de usuarios",table(["Usuario","Perfil","Estado","Pestañas","Acciones"],db.usuarios.map(u=>row("<b>"+esc(u.nombre)+"</b><br><small>@"+esc(u.usuario)+"</small>",badge(u.rol,"blue"),badge(u.activo?"Activo":"Inactivo",u.activo?"":"red"),u.rol==="admin"?"Todas":esc(tabs.filter(t=>(u.permisos[t[0]]||(t[0]==="inventario"?u.permisos.productos:null))&&((u.permisos[t[0]]||(t[0]==="inventario"?u.permisos.productos:null))!=="none")).map(t=>t[1]).join(", ")||"Ninguna"),btn("Permisos","editar","user|"+u.id,"alt")+" "+btn("Contraseña","password","password|"+u.id,"alt"))).join("")))+'<div class="alert yellow">Demostración local: los permisos no sustituyen la seguridad de un servidor.</div>'}
+function open(title,html,fn){$("tituloModal").textContent=title;$("contenidoModal").innerHTML='<form id="formModal">'+html+'<div class="error" id="errorModal"></div><div class="actions"><button type="button" id="cancelar" class="btn alt">Cancelar</button><button id="saveBtn" class="btn">Guardar</button></div></form>';$("modal").hidden=false;$("cancelar").onclick=close;$("formModal").onsubmit=async e=>{e.preventDefault();let form=e.target,b=$("saveBtn");if(b.disabled)return;b.disabled=true;$("errorModal").textContent="";try{await fn(new FormData(form),form)}catch(err){if(form.isConnected)$("errorModal").textContent=err.message}finally{if(form.isConnected)b.disabled=false}}}
+function close(){$("modal").hidden=true;$("contenidoModal").innerHTML=""}
+$("cerrar").onclick=close;
+const field=(l,n,v="",type="text",attrs="")=>'<label>'+esc(l)+'</label><input name="'+n+'" id="f_'+n+'" type="'+type+'" value="'+esc(v)+'" '+attrs+'>';
+const opts=(items,v)=>items.map(([a,b])=>'<option value="'+esc(a)+'" '+(String(a)===String(v)?"selected":"")+'>'+esc(b)+'</option>').join("");
+const sel=(l,n,items,v="",attrs="")=>'<label>'+esc(l)+'</label><select name="'+n+'" id="f_'+n+'" '+attrs+'>'+opts(items,v)+'</select>';
+const txt=(f,k)=>String(f.get(k)||"").trim();
+const integer=(f,k,min=0,max=Number.MAX_SAFE_INTEGER)=>{let n=Number(f.get(k));if(!Number.isSafeInteger(n)||n<min||n>max)throw Error("Cantidad no válida.");return n};
+const price=(f,k)=>{let n=Number(f.get(k));if(!Number.isFinite(n)||n<0)throw Error("Costo no válido.");return Math.round(n*100)/100};
+const po=()=>db.productos.map(p=>[p.id,p.sku+" · "+p.nombre+" ("+qty(p,p.stock)+")"]);
+const so=()=>db.proveedores.map(p=>[p.id,p.nombre]);
+function compress(file){return new Promise((resolve,reject)=>{let url=URL.createObjectURL(file),img=new Image();img.onload=()=>{try{let r=Math.min(1,720/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.naturalWidth*r));c.height=Math.max(1,Math.round(img.naturalHeight*r));let ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL("image/jpeg",.72))}catch(e){reject(Error("No se pudo procesar la foto."))}finally{URL.revokeObjectURL(url)}};img.onerror=()=>{URL.revokeObjectURL(url);reject(Error("Prueba una foto JPG o PNG."))};img.src=url})}
+function productForm(id){if(!check("inventario"))return;let p=id?product(id):null;open(p?"Editar material":"Agregar material",field("Descripción","nombre",p?.nombre,"text","required")+field("SKU","sku",p?.sku,"text","required")+sel("Categoría","categoria",["Etiqueta","Sello","Otro"].map(x=>[x,x]),p?.categoria||"Etiqueta")+'<label>Fotografía</label><input id="photoInput" name="foto" type="file" accept="image/*"><img id="preview" class="preview" alt="Vista previa" '+(photoOK(p?.foto)?'src="'+esc(p.foto)+'"':"hidden")+'>'+(p?"":field("Existencia inicial","stock",0,"number",'min="0" step="1" required'))+field("Mínimo","min",p?.min??5,"number",'min="0" step="1" required')+sel("Unidad","unidad",["Pieza","Rollo","Caja","Paquete","Millar"].map(x=>[x,x]),unit(p),p?"disabled":"")+field("Costo unitario MXN","costo",p?.costo??0,"number",'min="0" step=".01" required')+'<h3>Ubicación física</h3><div class="formgrid"><div>'+field("Almacén","almacen",p?.almacen)+field("Pasillo","pasillo",p?.pasillo)+'</div><div>'+field("Estante","estante",p?.estante)+field("Nivel","nivel",p?.nivel)+'</div></div>',async(f,form)=>{
+let nombre=txt(f,"nombre"),sku=txt(f,"sku");if(!nombre||!sku)throw Error("Completa nombre y SKU.");if(db.productos.some(x=>norm(x.sku)===norm(sku)&&String(x.id)!==String(id)))throw Error("El SKU ya existe.");
+let foto=p?.foto||"",file=f.get("foto");if(file&&file.size){if(file.size>25000000)throw Error("Imagen demasiado grande.");foto=await compress(file)}if(!form.isConnected)return;
+let x={id:p?.id??uid(),nombre,sku,categoria:txt(f,"categoria"),stock:p?p.stock:integer(f,"stock"),min:integer(f,"min"),unidad:p?unit(p):txt(f,"unidad"),costo:price(f,"costo"),foto,almacen:txt(f,"almacen"),pasillo:txt(f,"pasillo"),estante:txt(f,"estante"),nivel:txt(f,"nivel")};let actor=user().usuario;commit("inventario",p?"Editar material":"Crear material",sku+" · "+nombre+" · "+loc(x),d=>{if(p)d.productos[d.productos.findIndex(y=>String(y.id)===String(id))]=x;else{d.productos.push(x);if(x.stock)d.movimientos.push({fecha:fecha(),producto:x.id,tipo:"Entrada inicial",cantidad:x.stock,ref:"APERTURA",actor})}})});
+$("photoInput").onchange=async e=>{let file=e.target.files[0];if(!file)return;let img=$("preview");try{let data=await compress(file);if(img.isConnected){img.src=data;img.hidden=false}}catch(e){toast(e.message)}}}
+function moveForm(){if(!check("movimientos"))return;if(!db.productos.length)return toast("Registra materiales primero.");
+let types=["Entrada directa por compra","Entrada por devolución","Salida por venta","Salida a producción","Salida por consumo interno","Salida por merma","Ajuste positivo","Ajuste negativo"];
+open("Registrar movimiento",sel("Tipo","tipo",types.map(x=>[x,x]),"Salida por venta")+sel("Material","producto",po())+field("Cantidad","cantidad","","number",'min="1" step="1" required')+field("Fecha","fecha",fecha(),"date",'required max="'+fecha()+'"')+'<div id="provField" hidden>'+sel("Proveedor","proveedor",[["","Seleccionar"],...so()])+'</div>'+field("Cliente / Destino","destino")+field("Orden o referencia","ref","","text","required")+"<small>Para recibir contra una orden utiliza Compras.</small>",f=>{
+let p=product(f.get("producto")),tipo=txt(f,"tipo"),q=integer(f,"cantidad",1),ref=txt(f,"ref"),date=txt(f,"fecha"),prov=txt(f,"proveedor");if(!p||!types.includes(tipo)||!ref||!date||date>fecha())throw Error("Completa los datos.");
+let out=tipo.startsWith("Salida")||tipo==="Ajuste negativo";if(out&&q>p.stock)throw Error("Existencia insuficiente.");if(tipo==="Entrada directa por compra"&&!supplier(prov))throw Error("Selecciona un proveedor.");let actor=user().usuario;
+commit("movimientos",tipo,p.sku+" · "+qty(p,q)+" · "+ref,d=>{let pp=d.productos.find(x=>String(x.id)===String(p.id));pp.stock+=out?-q:q;d.movimientos.push({fecha:date,producto:p.id,tipo,cantidad:q,ref,proveedor:tipo==="Entrada directa por compra"?prov:null,destino:txt(f,"destino"),actor})})});
+$("f_tipo").onchange=()=>{let r=$("f_tipo").value==="Entrada directa por compra";$("provField").hidden=!r;$("f_proveedor").required=r}}
+function supplierForm(id){if(!check("proveedores"))return;let s=id?supplier(id):null;open(s?"Editar proveedor":"Nuevo proveedor",field("Empresa","nombre",s?.nombre,"text","required")+field("Contacto","contacto",s?.contacto)+field("Teléfono","telefono",s?.telefono,"tel")+field("Correo","email",s?.email,"email"),f=>{let nombre=txt(f,"nombre");if(!nombre)throw Error("Ingresa la empresa.");let x={id:s?.id??uid(),nombre,contacto:txt(f,"contacto"),telefono:txt(f,"telefono"),email:txt(f,"email")};commit("proveedores",s?"Editar proveedor":"Crear proveedor",nombre,d=>{if(s)d.proveedores[d.proveedores.findIndex(y=>String(y.id)===String(id))]=x;else d.proveedores.push(x)})})}
+function orderForm(){if(!check("compras"))return;if(!db.productos.length||!db.proveedores.length)return toast("Registra proveedores y materiales.");let n=1;while(db.compras.some(o=>o.folio==="OC-"+String(n).padStart(3,"0")))n++;
+open("Nueva orden de compra",field("Folio","folio","OC-"+String(n).padStart(3,"0"),"text","required")+field("Fecha","fecha",fecha(),"date",'required max="'+fecha()+'"')+sel("Proveedor","proveedor",so())+sel("Material","producto",po())+field("Cantidad","cantidad","","number",'min="1" required')+field("Costo unitario MXN","costo",db.productos[0].costo,"number",'min="0" step=".01" required'),f=>{let p=product(f.get("producto")),s=supplier(f.get("proveedor")),folio=txt(f,"folio"),q=integer(f,"cantidad",1),costo=price(f,"costo"),date=txt(f,"fecha");if(!p||!s||!folio||!date||date>fecha())throw Error("Completa los datos.");if(db.compras.some(o=>norm(o.folio)===norm(folio)))throw Error("El folio ya existe.");let actor=user().usuario;commit("compras","Crear orden de compra",folio+" · "+p.sku+" · "+qty(p,q),d=>d.compras.push({id:uid(),folio,fecha:date,proveedor:s.id,producto:p.id,cantidad:q,recibido:0,costo,actor}))});
+$("f_producto").onchange=()=>$("f_costo").value=product($("f_producto").value)?.costo??0}
+function receiveForm(id){if(!check("compras"))return;let o=db.compras.find(x=>String(x.id)===String(id)),p=o&&product(o.producto);if(!o||!p||o.recibido>=o.cantidad)return toast("Sin cantidad pendiente.");let pending=o.cantidad-o.recibido;open("Recibir "+o.folio,'<div class="alert"><b>'+esc(p.nombre)+'</b><br>Proveedor: '+esc(sn(o.proveedor))+'<br>Pendiente: '+esc(qty(p,pending))+'</div>'+field("Cantidad recibida","cantidad",pending,"number",'min="1" max="'+pending+'" required')+field("Factura / Remisión","ref"),f=>{let q=integer(f,"cantidad",1,pending),ref=txt(f,"ref"),actor=user().usuario;commit("compras","Recepción de mercancía",o.folio+" · "+p.sku+" · "+qty(p,q),d=>{let oo=d.compras.find(x=>String(x.id)===String(id)),pp=d.productos.find(x=>String(x.id)===String(p.id));if(q>oo.cantidad-oo.recibido)throw Error("Cantidad superior a lo pendiente.");oo.recibido+=q;pp.stock+=q;d.movimientos.push({fecha:fecha(),producto:p.id,tipo:"Entrada por compra",cantidad:q,ref:o.folio+(ref?" / "+ref:""),proveedor:o.proveedor,orden:o.id,actor})})})}
+function userForm(id){if(!check("admin"))return;let u=id?db.usuarios.find(x=>x.id===id):null,self=u?.id===user().id;
+let permissions=tabs.filter(t=>t[0]!=="admin").map(([k,n])=>'<div class="permission"><span>'+icon(k)+' '+esc(n)+'</span><select name="perm_'+k+'" data-perm>'+opts([["none","Oculta"],["view","Visualizar"],...(["inventario","movimientos","compras","proveedores"].includes(k)?[["edit","Editar"]]:[])],u?.permisos?.[k]||(k==="inventario"?u?.permisos?.productos:null)||"none")+'</select></div>').join("");
+open(u?"Editar usuario":"Crear usuario",field("Nombre completo","nombre",u?.nombre,"text","required")+field("Usuario","usuario",u?.usuario,"text","required "+(u?"readonly":""))+(u?"":field("Contraseña inicial","pass","","password",'minlength="8" required'))+sel("Perfil","rol",[["consulta","Consulta"],["editor","Editor"],["admin","Administrador"]],u?.rol||"consulta",self?"disabled":"")+sel("Estado","activo",[["si","Activo"],["no","Inactivo"]],u?.activo===false?"no":"si",self?"disabled":"")+'<div id="permissions"><h3>Permisos por pestaña</h3>'+permissions+'</div>',async(f,form)=>{
+let nombre=txt(f,"nombre"),usuario=txt(f,"usuario").toLowerCase(),rol=self?"admin":txt(f,"rol"),activo=self?true:txt(f,"activo")==="si";let allowed="abcdefghijklmnopqrstuvwxyz0123456789_.-";if(!nombre||usuario.length<3||usuario.length>32||Array.from(usuario).some(c=>!allowed.includes(c)))throw Error("Usuario no válido. Usa letras, números, punto o guion.");
+if(db.usuarios.some(x=>x.usuario===usuario&&x.id!==id))throw Error("El usuario ya existe.");if(u?.rol==="admin"&&u.activo&&(rol!=="admin"||!activo)&&db.usuarios.filter(x=>x.rol==="admin"&&x.activo).length<=1)throw Error("Debe existir un administrador activo.");
+let permisos={};tabs.filter(t=>t[0]!=="admin").forEach(([k])=>{let v=txt(f,"perm_"+k)||"none";permisos[k]=rol==="consulta"&&v==="edit"?"view":v});
+let x;if(u)x={...u,nombre,rol,activo,permisos,ver:self?u.ver:u.ver+1};else{let pass=String(f.get("pass")||"");if(pass.length<8)throw Error("Usa al menos 8 caracteres.");x=await cuenta(usuario,nombre,pass,rol,permisos);x.activo=activo}if(!form.isConnected)return;
+commit("admin",u?"Actualizar usuario y permisos":"Crear usuario","@"+usuario+" · "+rol+" · "+(activo?"Activo":"Inactivo"),d=>{if(u)d.usuarios[d.usuarios.findIndex(y=>y.id===id)]=x;else d.usuarios.push(x)})});
+function refresh(){let r=$("f_rol").value;$("permissions").hidden=r==="admin";document.querySelectorAll("[data-perm]").forEach(s=>{let o=s.querySelector('option[value="edit"]');if(o){o.disabled=r==="consulta";if(o.disabled&&s.value==="edit")s.value="view"}})}$("f_rol").onchange=refresh;refresh()}
+function passwordForm(id){if(!check("admin"))return;let u=db.usuarios.find(x=>x.id===id);if(!u)return;open("Cambiar contraseña",'<div class="alert">Cuenta: @'+esc(u.usuario)+'</div>'+field("Nueva contraseña","pass","","password",'minlength="8" required')+field("Confirmar","repeat","","password",'minlength="8" required'),async(f,form)=>{let pass=String(f.get("pass")||"");if(pass.length<8||pass!==f.get("repeat"))throw Error("Usa al menos 8 caracteres y confirma la contraseña.");let salt=uid(),h=await hash(pass,salt);if(!form.isConnected)return;commit("admin","Cambiar contraseña","@"+u.usuario,d=>{let x=d.usuarios.find(y=>y.id===id);x.salt=salt;x.hash=h;x.ver++})})}
+init();
+</script>
+</body>
+</html>
